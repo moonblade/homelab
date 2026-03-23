@@ -1,0 +1,6 @@
+[submodule "homelab-k8s"]
+	path = homelab-k8s
+	url = git@github.com:moonblade/homelab-k8s.git
+[submodule "homelab-iac"]
+	path = homelab-iac
+	url = git@github.com:moonblade/homelab-iac.git
