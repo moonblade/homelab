@@ -211,6 +211,10 @@ make logs     # Tail logs
 - All changes via PR (never push directly to main)
 - Log changes in README or CHANGELOG
 - Wait for human approval before merging
+- After merging changes in a submodule, always update the parent homelab repo:
+  ```bash
+  git add <submodule> && git commit -m "update <submodule> submodule: <brief description>" && git push
+  ```
 
 ### Secrets Management
 - All secrets in `secrets/` directories
