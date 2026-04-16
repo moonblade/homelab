@@ -4,3 +4,12 @@
 [submodule "homelab-iac"]
 	path = homelab-iac
 	url = git@github.com:moonblade/homelab-iac.git
+[submodule "abb"]
+	path = abb
+	url = git@github.com:moonblade/Audiobookbay-Downloader.git
+[submodule "webtoepub"]
+	path = webtoepub
+	url = git@github.com:moonblade/webtoepub.git
+[submodule "epubaudio"]
+	path = epubaudio
+	url = git@github.com:moonblade/epub-to-audiobook.git
