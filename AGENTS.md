@@ -234,4 +234,6 @@ make logs     # Tail logs
 | abb.moonblade.work | abb.sirius.moonblade.work | Audiobookbay Downloader |
 | feeder.moonblade.work | feeder.sirius.moonblade.work | Web to EPUB |
 | audiobook.moonblade.work | audiobook.sirius.moonblade.work | Audiobookshelf |
+| firefly.moonblade.work | firefly.sirius.moonblade.work | Firefly III (Finance) |
+| grafana.moonblade.work | grafana.sirius.moonblade.work | Grafana (Monitoring) |
 | status.moonblade.work | - | Uptime Kuma |
