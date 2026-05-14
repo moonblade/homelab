@@ -62,9 +62,9 @@ homelab-iac/
 **VM Inventory**:
 | VM | Host | IP | Purpose |
 |----|------|-----|---------|
-| Sirius | Hades | 192.168.1.200 | k3s cluster |
-| Luna | Athena | 192.168.1.199 | NixOS desktop + Sunshine |
-| TrueNAS | Hades | 192.168.1.10 | Storage |
+| Sirius | Hades | 192.168.29.150 | k3s cluster |
+| Luna | Athena | 192.168.29.199 | NixOS desktop + Sunshine |
+| TrueNAS | Hades | 192.168.29.10 | Storage |
 
 **Commands**:
 ```bash
