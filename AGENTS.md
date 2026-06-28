@@ -237,3 +237,4 @@ make logs     # Tail logs
 | firefly.moonblade.work | firefly.sirius.moonblade.work | Firefly III (Finance) |
 | grafana.moonblade.work | grafana.sirius.moonblade.work | Grafana (Monitoring) |
 | status.moonblade.work | - | Uptime Kuma |
+| ollama.moonblade.work | 192.168.1.199:11434 | Ollama LLM (Luna, NVIDIA GPU, qwen3:14b) |
