@@ -108,6 +108,105 @@ for e in d.get('data', []):
 " 2>/dev/null
     ;;
 
+  category-transactions)
+    # args: <category-id-or-name> [period]  period: 1m (default), 3m, 6m, 1y
+    cat_arg="${2:?usage: category-transactions <category-id-or-name> [1m|3m|6m|1y]}"
+    period="${3:-1m}"
+    case "$period" in
+      1m)  start=$(date -v-1m +%Y-%m-01); end=$(date +%Y-%m-01) ;;
+      3m)  start=$(date -v-3m +%Y-%m-01); end=$(date +%Y-%m-01) ;;
+      6m)  start=$(date -v-6m +%Y-%m-01); end=$(date +%Y-%m-01) ;;
+      1y)  start=$(date -v-1y +%Y-%m-01); end=$(date +%Y-%m-01) ;;
+      *)   echo "Unknown period '$period'. Use: 1m (default), 3m, 6m, 1y"; exit 1 ;;
+    esac
+    # Resolve name -> id if not numeric
+    if [[ "$cat_arg" =~ ^[0-9]+$ ]]; then
+      cat_id="$cat_arg"
+      cat_name="$cat_arg"
+    else
+      resolved=$(api_get "categories?limit=100" | python3 -c "
+import sys, json
+d = json.load(sys.stdin)
+needle = sys.argv[1].lower()
+for e in d.get('data', []):
+    if needle in e['attributes']['name'].lower():
+        print(e['id'] + '|' + e['attributes']['name'])
+        break
+" "$cat_arg" 2>/dev/null)
+      if [ -z "$resolved" ]; then
+        echo "No category matching '$cat_arg'. Run: $0 list-categories"
+        exit 1
+      fi
+      cat_id="${resolved%%|*}"
+      cat_name="${resolved##*|}"
+    fi
+    echo "Transactions for category '$cat_name' from $start to $end:"
+    page=1
+    while true; do
+      result=$(api_get "categories/$cat_id/transactions?start=$start&end=$end&limit=100&page=$page")
+      python3 -c "
+import sys, json
+d = json.load(sys.stdin)
+data = d.get('data', [])
+for e in data:
+    for t in e.get('attributes', {}).get('transactions', []):
+        notes = f' | {t[\"notes\"]}' if t.get('notes') else ''
+        print(f'  ID: {e[\"id\"]} | {t[\"date\"][:10]} | {t[\"type\"]} | {t[\"amount\"]} | {t[\"description\"]}{notes}')
+meta = d.get('meta', {}).get('pagination', {})
+cur = meta.get('current_page', 1)
+tot = meta.get('total_pages', 1)
+print(f'__pages__:{cur}/{tot}', file=sys.stderr)
+" 2>/tmp/ff_pages <<< "$result"
+      has_next=$(grep '__pages__:' /tmp/ff_pages | python3 -c "
+import sys
+line = sys.stdin.read().strip()
+cur, tot = line.replace('__pages__:','').split('/')
+print('yes' if int(cur) < int(tot) else 'no')
+")
+      [ "$has_next" = "yes" ] || break
+      page=$((page + 1))
+    done
+    ;;
+
+  uncategorized)
+    # args: [period]  period: 1m (default), 3m, 6m, 1y
+    period="${2:-1m}"
+    case "$period" in
+      1m)  start=$(date -v-1m +%Y-%m-01); end=$(date +%Y-%m-01) ;;
+      3m)  start=$(date -v-3m +%Y-%m-01); end=$(date +%Y-%m-01) ;;
+      6m)  start=$(date -v-6m +%Y-%m-01); end=$(date +%Y-%m-01) ;;
+      1y)  start=$(date -v-1y +%Y-%m-01); end=$(date +%Y-%m-01) ;;
+      *)   echo "Unknown period '$period'. Use: 1m (default), 3m, 6m, 1y"; exit 1 ;;
+    esac
+    echo "Uncategorized withdrawals from $start to $end:"
+    page=1
+    while true; do
+      result=$(api_get "transactions?type=withdrawal&start=$start&end=$end&limit=100&page=$page")
+      python3 -c "
+import sys, json
+d = json.load(sys.stdin)
+data = d.get('data', [])
+for e in data:
+    for t in e.get('attributes', {}).get('transactions', []):
+        if not t.get('category_name'):
+            notes = f' | {t[\"notes\"]}' if t.get('notes') else ''
+            print(f'  ID: {e[\"id\"]} | {t[\"date\"][:10]} | {t[\"amount\"]} | {t[\"description\"]}{notes}')
+meta = d.get('meta', {}).get('pagination', {})
+cur = meta.get('current_page', 1)
+tot = meta.get('total_pages', 1)
+print(f'__pages__:{cur}/{tot}', file=sys.stderr)
+" 2>/tmp/ff_pages <<< "$result"
+      has_next=$(grep '__pages__:' /tmp/ff_pages | python3 -c "
+import sys
+line = sys.stdin.read().strip()
+cur, tot = line.replace('__pages__:','').split('/')
+print('yes' if int(cur) < int(tot) else 'no')
+")
+      [ "$has_next" = "yes" ] || break
+      page=$((page + 1))
+    done
+    ;;
+
   help|*)
     echo "Usage: $0 <command> [args...]"
     echo ""
@@ -123,5 +222,7 @@ for e in d.get('data', []):
     echo "  list-accounts [asset|expense|revenue]                   List accounts"
     echo "  list-categories                                         List categories"
     echo "  list-bills                                              List bills"
+    echo "  uncategorized [1m|3m|6m|1y]                            List uncategorized withdrawals (default: 1m)"
+    echo "  category-transactions <id-or-name> [1m|3m|6m|1y]      List transactions for a category (default: 1m)"
     ;;
 esac
