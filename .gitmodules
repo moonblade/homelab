@@ -13,3 +13,9 @@
 [submodule "epubaudio"]
 	path = epubaudio
 	url = git@github.com:moonblade/epub-to-audiobook.git
+[submodule "email-expense-tracker"]
+	path = email-expense-tracker
+	url = git@github.com:moonblade/Expense-Tracker.git
+[submodule "expense-tracker-2.0"]
+	path = expense-tracker-2.0
+	url = git@github.com:moonblade/Expense-Tracker-2.0.git
