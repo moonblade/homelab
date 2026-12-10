@@ -2,6 +2,22 @@
 
 Root repository containing all homelab infrastructure and application submodules.
 
+---
+
+## ⚠️ SECURITY — NON-NEGOTIABLE RULES
+
+**NEVER expose an unauthenticated or weakly-authenticated endpoint to the internet. Ever.**
+
+- Every external URL (`*.moonblade.work` via Cloudflare tunnel) MUST be protected by Authentik proxy or native OIDC.
+- `skip_path_regex`, open CORS, or any mechanism that lets unauthenticated requests reach a backend service from the internet is **FORBIDDEN** — even if the backend has its own token auth.
+- Do not rationalise "the backend still checks tokens" as sufficient — defence in depth is mandatory. Authentik is the outer wall.
+- If a client cannot do browser-based SSO (widget, script, automation), the correct solution is a **backend proxy inside the cluster** that holds credentials server-side, not bypassing Authentik.
+- When in doubt: **add auth, not remove it.**
+
+> Violation of these rules must be corrected immediately before any other work continues.
+
+---
+
 ## SUBMODULES OVERVIEW
 
 | Submodule | Purpose | Tech Stack |
@@ -34,12 +50,37 @@ homelab-k8s/
 - SealedSecrets for secret management
 - Base + Overlay pattern for infra
 - Image automation with timestamp tags
+- Apps enabled/disabled by renaming `bootstrap/apps/<app>.yaml` ↔ `bootstrap/apps/<app>.yaml.disabled`
 
 **Commands**:
 ```bash
 make kuztomize-flux-sirius  # Bootstrap/update cluster
 make create-sealed-secret-key  # Setup kubeseal
 ```
+
+**MANDATORY: When adding or enabling an app** (bootstrap file created or `.disabled` removed):
+1. Add entry to **Homer dashboard** (`clusters/sirius/apps/homer-outer/assets/config.yml`) under appropriate service group:
+   ```yaml
+   - name: "App Name"
+     logo: "<icon-url>"
+     subtitle: "Short description"
+     url: "https://<subdomain>.moonblade.work"
+     type: Ping
+     method: "HEAD"
+     mode: "no-cors"
+   ```
+2. Add **external + internal monitors** to Uptime Kuma via SQLite (pod in ns `uptime-kuma`):
+   - External monitor: URL `https://<name>.moonblade.work`, parent group "External", `accepted_statuscodes_json='["200-302"]'` (Authentik redirects unauthenticated to login)
+   - Internal monitor: URL `https://<name>.sirius.moonblade.work`, parent group "Internal"
+   - See wiki [[uptime-kuma]] for exact INSERT SQL and pitfalls
+
+**MANDATORY: When disabling or removing an app** (bootstrap file renamed to `.yaml.disabled` or deleted):
+1. Remove its entry from **Homer dashboard** (`clusters/sirius/apps/homer-outer/assets/config.yml`).
+2. Set its **Uptime Kuma monitors** to `active=0` — do NOT delete (preserves history):
+   ```bash
+   kubectl -n uptime-kuma exec <pod> -- sqlite3 /app/data/kuma.db \
+     "UPDATE monitor SET active=0 WHERE name IN ('<App Name>', '<App Name> Internal');"
+   ```
 
 ---
 
