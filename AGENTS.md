@@ -2,6 +2,22 @@
 
 Root repository containing all homelab infrastructure and application submodules.
 
+---
+
+## ⚠️ SECURITY — NON-NEGOTIABLE RULES
+
+**NEVER expose an unauthenticated or weakly-authenticated endpoint to the internet. Ever.**
+
+- Every external URL (`*.moonblade.work` via Cloudflare tunnel) MUST be protected by Authentik proxy or native OIDC.
+- `skip_path_regex`, open CORS, or any mechanism that lets unauthenticated requests reach a backend service from the internet is **FORBIDDEN** — even if the backend has its own token auth.
+- Do not rationalise "the backend still checks tokens" as sufficient — defence in depth is mandatory. Authentik is the outer wall.
+- If a client cannot do browser-based SSO (widget, script, automation), the correct solution is a **backend proxy inside the cluster** that holds credentials server-side, not bypassing Authentik.
+- When in doubt: **add auth, not remove it.**
+
+> Violation of these rules must be corrected immediately before any other work continues.
+
+---
+
 ## SUBMODULES OVERVIEW
 
 | Submodule | Purpose | Tech Stack |
