@@ -221,6 +221,19 @@ make logs     # Tail logs
 
 ---
 
+## Runtime Environment
+
+**This agent runs directly on Luna** (NixOS VM 401, 192.168.1.199). No SSH needed to reach Luna — run commands locally.
+
+| Host | How to reach |
+|------|--------------|
+| Luna (this machine) | Direct — just run commands |
+| Sirius (k8s) | `ssh sirius` or `KUBECONFIG=~/.kube/sirius.yaml kubectl ...` |
+| TrueNAS | `ssh truenas` |
+| Hades (Proxmox) | Not directly reachable from Luna via SSH — use Proxmox web UI |
+
+---
+
 ## COMMON PATTERNS
 
 ### Git Workflow (all submodules)
