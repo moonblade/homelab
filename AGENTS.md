@@ -2,21 +2,41 @@
 
 Root repository containing all homelab infrastructure and application submodules.
 
----
+## Memory-First Policy
 
-## ⚠️ SECURITY — NON-NEGOTIABLE RULES
+**Before working on any submodule or component, always search memory first.**
 
-**NEVER expose an unauthenticated or weakly-authenticated endpoint to the internet. Ever.**
+The wiki at `~/basic-memory/` is the authoritative source for how each app works, recent bug fixes, architecture decisions, and anti-patterns. AGENTS.md contains a general overview, but detailed and up-to-date information lives in wiki pages that are added frequently.
 
-- Every external URL (`*.moonblade.work` via Cloudflare tunnel) MUST be protected by Authentik proxy or native OIDC.
-- `skip_path_regex`, open CORS, or any mechanism that lets unauthenticated requests reach a backend service from the internet is **FORBIDDEN** — even if the backend has its own token auth.
-- Do not rationalise "the backend still checks tokens" as sufficient — defence in depth is mandatory. Authentik is the outer wall.
-- If a client cannot do browser-based SSO (widget, script, automation), the correct solution is a **backend proxy inside the cluster** that holds credentials server-side, not bypassing Authentik.
-- When in doubt: **add auth, not remove it.**
+```
+memory_search("<component name>", mode="semantic")   # e.g. "webtoepub", "abb", "epubaudio", "feeder"
+memory_search("<topic>", mode="semantic")             # e.g. "watermark removal", "voice mapping", "flux gitops"
+```
 
-> Violation of these rules must be corrected immediately before any other work continues.
+Do this **before reading code**, before making changes, and before answering questions about how something works. The wiki may contain:
+- Newer architecture or logic not reflected in AGENTS.md
+- Known pitfalls and gotchas discovered in previous sessions
+- Exact kubectl commands, file paths, thresholds, and config values
+- Post-mortems and incident notes explaining why things are the way they are
 
----
+## OpenWiki — Repo Architecture Search
+
+This repo has an **OpenWiki** at `openwiki/` covering all submodules, infrastructure, and apps. Use it to get an overarching understanding of how systems connect before diving into code.
+
+```python
+openwiki_search(root="/Users/moonblade/workspace/homelab", query="<your question>")
+# e.g. "how does feeder pipeline work"
+# e.g. "NFS mounts for abb"
+# e.g. "Authentik SSO proxy auth flow"
+# e.g. "Flux image automation"
+```
+
+Start here when:
+- You're unfamiliar with how a component or subsystem works
+- You need to understand cross-service dependencies (e.g. TrueNAS paths, Authentik blueprints)
+- You want architecture context before reading source files
+
+Pages are in `openwiki/` and cover: quickstart, k8s-cluster, iac-overview, storage-truenas, authentik-sso, monitoring, abb, webtoepub, epubaudio, expense-tracker, firefly, kestra.
 
 ## SUBMODULES OVERVIEW
 
@@ -267,3 +287,20 @@ make logs     # Tail logs
 | grafana.moonblade.work | grafana.sirius.moonblade.work | Grafana (Monitoring) |
 | status.moonblade.work | - | Uptime Kuma |
 | ollama.moonblade.work | 192.168.1.199:11434 | Ollama LLM (Luna, NVIDIA GPU, qwen3:14b) |
+
+<!-- OPENWIKI:START -->
+
+## OpenWiki
+
+This repository has a generated `openwiki/` evidence index. It is optional just-in-time context, not required startup reading.
+
+- Do not enumerate, preload, or search wikis at task start. Use retrieval when the user asks for it, when unfamiliar architecture or dependency behavior materially affects the task, or when source inspection leaves an important uncertainty. Stop once the question is grounded.
+- When those conditions apply and OpenWiki retrieval tools are available, use `openwiki_search` for just-in-time context and `openwiki_read` for the relevant complete sections. If search returns `workspace_required`, ask which listed workspace to use and retry with its ID.
+- Use `openwiki_list_workspaces` or `openwiki_list_wikis` when workspace membership itself needs to be discovered.
+- If the retrieval tools are unavailable, read `openwiki/quickstart.md` and follow its links to the relevant pages.
+- Treat source code and tests as authoritative. A brief's unknowns and review items are verification gaps, not automatic requirements.
+- Prefer the narrowest quiet validation that proves the changed behavior. Preserve complete failure output.
+
+Use the repository's documented maintenance process to refresh generated pages after source changes. Check its configuration and completed runs before relying on automatic updates. Do not hand-edit generated OpenWiki pages unless explicitly asked; prefer updating source code/docs and letting OpenWiki regenerate.
+
+<!-- OPENWIKI:END -->
