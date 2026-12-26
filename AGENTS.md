@@ -265,6 +265,27 @@ make logs     # Tail logs
   git add <submodule> && git commit -m "update <submodule> submodule: <brief description>" && git push
   ```
 
+### New Repository Setup
+Whenever a new GitHub repo is created under moonblade/, apply branch protection immediately:
+```bash
+# Make repo public first (branch protection requires public or GitHub Pro)
+gh api repos/moonblade/<repo> -X PATCH -f private=false
+
+# Apply protection: block force pushes and deletions, enforce on admins, no PR review required
+gh api repos/moonblade/<repo>/branches/main/protection \
+  -X PUT \
+  --input - <<'EOF'
+{
+  "required_status_checks": null,
+  "enforce_admins": true,
+  "required_pull_request_reviews": null,
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}
+EOF
+```
+
 ### Secrets Management
 - All secrets in `secrets/` directories
 - git-crypt encrypted
